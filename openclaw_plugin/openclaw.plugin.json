@@ -1,0 +1,6 @@
+{
+  "id":"claw-eva","kind":"evaluation","name":"Claw Evaluation",
+  "description":"Five-stage evaluation framework for OpenClaw agents",
+  "configSchema":{ "type":"object","properties":{ "autoEval":{ "type":"boolean","default":true },"difficulty":{ "type":"string","default":"medium" } } },
+  "activation":{ "onStartup":true }
+}
