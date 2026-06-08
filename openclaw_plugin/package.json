@@ -2,7 +2,11 @@
   "name": "claw-eva-openclaw-plugin",
   "version": "1.0.0",
   "main": "dist/index.js",
-  "scripts": { "build": "tsc && cp openclaw.plugin.json dist/" },
+  "openclaw": {
+    "extensions": ["./dist/index.js"],
+    "hooks": true
+  },
+  "scripts": { "build": "tsc && cp openclaw.plugin.json HOOK.md dist/" },
   "dependencies": { "claw-eva": "file:.." },
   "devDependencies": { "@types/node": "^20.0.0", "typescript": "^5.0.0" }
 }

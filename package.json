@@ -1,10 +1,16 @@
 {
   "name": "claw-eva",
-  "version": "1.0.0",
-  "type": "module",
+  "version": "1.0.1",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
-  "description": "ClawEva — Five-stage evaluation lifecycle for AI coding agents",
-  "scripts": { "build": "tsc", "test": "vitest run" },
-  "devDependencies": { "typescript": "^5.0.0", "vitest": "^1.0.0", "@types/node": "^20.0.0" }
+  "description": "ClawEva \u2014 Five-stage evaluation lifecycle for AI coding agents",
+  "scripts": {
+    "build": "tsc",
+    "test": "vitest run"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "vitest": "^1.0.0",
+    "@types/node": "^20.0.0"
+  }
 }
