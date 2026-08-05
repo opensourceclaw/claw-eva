@@ -1,0 +1,44 @@
+{
+  "id": "claw-eva",
+  "version": "2.0.0",
+  "kind": "evaluation",
+  "name": "Claw Evaluation Module",
+  "description": "Five-stage evaluation lifecycle for AI coding agents - grounding, readiness, execution, judgement, regression",
+  "author": "OpenClaw Team",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/opensourceclaw/claw-eva"
+  },
+  "capabilities": [
+    "evaluation-execute",
+    "evaluation-judge",
+    "regression-test",
+    "benchmark-run"
+  ],
+  "entry": "./openclaw_plugin/index.ts",
+  "exports": {
+    ".": "./openclaw_plugin/index.ts",
+    "./capability": "./src/capability/index.ts",
+    "./types": "./src/eva/models.ts"
+  },
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "sandboxEnabled": {
+        "type": "boolean",
+        "default": true,
+        "description": "Enable sandbox readiness checks"
+      },
+      "workspaceDir": {
+        "type": "string",
+        "default": "~/.openclaw/workspace",
+        "description": "Workspace directory"
+      }
+    },
+    "additionalProperties": false
+  }
+}
