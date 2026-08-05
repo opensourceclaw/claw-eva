@@ -1,6 +1,6 @@
 {
   "name": "claw-eva",
-  "version": "2.0.1",
+  "version": "2.1.0",
   "main": "dist/index.js",
   "types": "dist/index.d.ts",
   "description": "ClawEva — Five-stage evaluation lifecycle for AI coding agents",
