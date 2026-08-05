@@ -1,0 +1,97 @@
+/**
+ * claw-eva v2.0.0 — OpenClaw Plugin Entry Point
+ *
+ * Standardized OpenClaw Plugin interface for Evaluation Module.
+ */
+
+import { EvaluationCapability } from "../src/capability/index";
+import type { IEvaluationCapability, EvalOptions, EvaluationResult } from "../src/capability/index";
+
+// ── Plugin Interface Types ──────────────────────────────────────────────
+
+export interface OpenClawPlugin {
+  id: string;
+  version: string;
+  kind: string;
+  initialize(config: PluginConfig): Promise<void>;
+  shutdown(): Promise<void>;
+}
+
+export interface PluginConfig {
+  enabled?: boolean;
+  sandboxEnabled?: boolean;
+}
+
+// ── EvaluationPlugin Implementation ─────────────────────────────────────
+
+export class EvaluationPlugin implements OpenClawPlugin {
+  readonly id = "claw-eva";
+  readonly version = "2.0.0";
+  readonly kind = "evaluation";
+
+  private config: PluginConfig = {};
+  private capability: IEvaluationCapability;
+  private initialized = false;
+
+  constructor() {
+    this.capability = new EvaluationCapability();
+  }
+
+  async initialize(config: PluginConfig): Promise<void> {
+    this.config = {
+      enabled: config.enabled ?? true,
+      sandboxEnabled: config.sandboxEnabled ?? true,
+    };
+    this.initialized = true;
+  }
+
+  async shutdown(): Promise<void> {
+    this.initialized = false;
+  }
+
+  async evaluate(options: EvalOptions): Promise<EvaluationResult> {
+    this.ensureInit();
+    return this.capability.evaluate(options);
+  }
+
+  private ensureInit(): void {
+    if (!this.initialized) {
+      throw new Error("EvaluationPlugin not initialized. Call initialize() first.");
+    }
+  }
+}
+
+// ── OpenClaw Plugin Registration ────────────────────────────────────────
+
+export function register(api: any): void {
+  const plugin = new EvaluationPlugin();
+
+  api.registerPlugin({
+    id: plugin.id,
+    version: plugin.version,
+    kind: plugin.kind,
+  });
+
+  api.registerTool({
+    name: "eva_execute",
+    description: "Execute evaluation lifecycle",
+    inputSchema: {
+      type: "object",
+      properties: {
+        taskSpec: { type: "object" },
+        options: { type: "object" },
+      },
+      required: ["taskSpec"],
+    },
+    execute: async (params: any) => {
+      const result = await plugin.evaluate(params.options || {});
+      return { content: JSON.stringify(result) };
+    },
+  });
+}
+
+export async function activate(context: any): Promise<void> {
+  // Activation logic if needed
+}
+
+export default EvaluationPlugin;

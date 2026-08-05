@@ -1,0 +1,28 @@
+{
+  "id": "claw-eva",
+  "name": "Claw Evaluation Engine",
+  "version": "2.0.1",
+  "description": "Evaluation lifecycle engine for OpenClaw agents — sandbox execution, quality scoring, and performance assessment.",
+  "activation": {
+    "onStartup": true
+  },
+  "configSchema": {
+    "type": "object",
+    "properties": {
+      "sandboxEnabled": {
+        "type": "boolean",
+        "description": "Enable sandboxed evaluation (default: true)"
+      },
+      "workspaceDir": {
+        "type": "string",
+        "description": "Workspace directory (default: OpenClaw workspace)"
+      }
+    }
+  },
+  "contracts": {
+    "tools": [
+      "eva_execute"
+    ]
+  },
+  "kind": "evaluation"
+}
