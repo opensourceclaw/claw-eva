@@ -1,5 +1,5 @@
 /**
- * claw-eva v2.0.0 — OpenClaw Plugin Entry Point
+ * claw-eva v2.4.0 — OpenClaw Plugin Entry Point
  *
  * Standardized OpenClaw Plugin interface for Evaluation Module.
  */
@@ -26,7 +26,7 @@ export interface PluginConfig {
 
 export class EvaluationPlugin implements OpenClawPlugin {
   readonly id = "claw-eva";
-  readonly version = "2.0.0";
+  readonly version = "2.4.0";
   readonly kind = "evaluation";
 
   private config: PluginConfig = {};
