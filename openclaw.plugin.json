@@ -40,5 +40,10 @@
       }
     },
     "additionalProperties": false
+  },
+  "contracts": {
+    "tools": [
+      "eva_execute"
+    ]
   }
 }
