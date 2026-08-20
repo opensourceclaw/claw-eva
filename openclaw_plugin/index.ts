@@ -6,6 +6,7 @@
 
 import { EvaluationCapability } from "../src/capability/index";
 import type { IEvaluationCapability, EvalOptions, EvaluationResult } from "../src/capability/index";
+import type { TaskSpec } from "../src/eva/models";
 
 // ── Plugin Interface Types ──────────────────────────────────────────────
 
@@ -49,9 +50,9 @@ export class EvaluationPlugin implements OpenClawPlugin {
     this.initialized = false;
   }
 
-  async evaluate(options: EvalOptions): Promise<EvaluationResult> {
+  async evaluate(spec: TaskSpec, options?: EvalOptions): Promise<EvaluationResult> {
     this.ensureInit();
-    return this.capability.evaluate(options);
+    return this.capability.evaluate(spec, options);
   }
 
   private ensureInit(): void {
@@ -84,7 +85,7 @@ export function register(api: any): void {
       required: ["taskSpec"],
     },
     execute: async (params: any) => {
-      const result = await plugin.evaluate(params.options || {});
+      const result = await plugin.evaluate(params.taskSpec, params.options || {});
       return { content: JSON.stringify(result) };
     },
   });
