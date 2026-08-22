@@ -27,7 +27,7 @@ export interface PluginConfig {
 
 export class EvaluationPlugin implements OpenClawPlugin {
   readonly id = "claw-eva";
-  readonly version = "2.4.0";
+  readonly version = "2.5.0";
   readonly kind = "evaluation";
 
   private config: PluginConfig = {};
