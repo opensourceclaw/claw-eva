@@ -27,7 +27,7 @@ export interface PluginConfig {
 
 export class EvaluationPlugin implements OpenClawPlugin {
   readonly id = "claw-eva";
-  readonly version = "2.5.0";
+  readonly version = "2.5.1";
   readonly kind = "evaluation";
 
   private config: PluginConfig = {};
@@ -67,28 +67,30 @@ export class EvaluationPlugin implements OpenClawPlugin {
 export function register(api: any): void {
   const plugin = new EvaluationPlugin();
 
-  api.registerPlugin({
-    id: plugin.id,
-    version: plugin.version,
-    kind: plugin.kind,
-  });
-
-  api.registerTool({
-    name: "eva_execute",
-    description: "Execute evaluation lifecycle",
-    inputSchema: {
-      type: "object",
-      properties: {
-        taskSpec: { type: "object" },
-        options: { type: "object" },
+  api.registerTool(
+    (_ctx: any) => ({
+      name: "eva_execute",
+      description: "Execute evaluation lifecycle",
+      parameters: {
+        type: "object",
+        properties: {
+          taskSpec: { type: "object" },
+          options: { type: "object" },
+        },
+        required: ["taskSpec"],
       },
-      required: ["taskSpec"],
-    },
-    execute: async (params: any) => {
-      const result = await plugin.evaluate(params.taskSpec, params.options || {});
-      return { content: JSON.stringify(result) };
-    },
-  });
+      execute: async (_callId: string, params: any) => {
+        if (!plugin.initialized) return { error: "EvaluationPlugin not initialized" };
+        try {
+          const result = await plugin.evaluate(params.taskSpec, params.options || {});
+          return { ok: true, result };
+        } catch (error) {
+          return { error: (error as Error).message };
+        }
+      },
+    }),
+    { names: ["eva_execute"] },
+  );
 }
 
 export async function activate(context: any): Promise<void> {
