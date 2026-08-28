@@ -24,5 +24,6 @@
       "eva_execute"
     ]
   },
-  "kind": "evaluation"
+  "kind": "evaluation",
+  "license": "Apache-2.0"
 }
