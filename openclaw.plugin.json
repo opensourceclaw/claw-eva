@@ -5,7 +5,7 @@
   "name": "Claw Evaluation Module",
   "description": "Five-stage evaluation lifecycle for AI coding agents - grounding, readiness, execution, judgement, regression",
   "author": "OpenClaw Team",
-  "license": "MIT",
+  "license": "Apache-2.0",
   "repository": {
     "type": "git",
     "url": "https://github.com/opensourceclaw/claw-eva"

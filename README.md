@@ -59,4 +59,4 @@ const ready = validator.check({ sandbox: 'docker' });
 
 ## License
 
-MIT
+Apache-2.0
