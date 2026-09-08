@@ -1,6 +1,8 @@
 /** claw-eva Stage 4 — Multi-level Judgement & Failure Attribution */
 import type { ExecutionTrace, FailureCategory, JudgementResult, JudgementVerdict } from "../models";
 import { HUMAN_REVIEW_THRESHOLD_DEFAULT } from "../structural/constants";
+import { checkStructuralContract } from "../structural/contract_checker";
+import { aggregateRisk } from "../structural/aggregate";
 
 export class OutcomeJudge {
   evaluate(trace: ExecutionTrace, expectedPatch?: string): Omit<JudgementResult, "trajectoryScore"> {
@@ -130,7 +132,7 @@ export class MultiLevelJudge {
       ? this.attributor.attribute(trace, trajResult.issues)
       : null;
 
-    return {
+    const result: JudgementResult = {
       verdict: outResult.verdict,
       outcomeScore: outResult.outcomeScore,
       trajectoryScore,
@@ -138,5 +140,22 @@ export class MultiLevelJudge {
       failureReason: failure?.reason,
       details: [...outResult.details, ...trajResult.issues],
     };
+
+    // v2.6.0 — structural contract check at the single judgement convergence
+    // point (covers evaluate/score/compare). Only when a patch exists;
+    // parseError or a clean check leaves structuralRisk omitted (frozen path).
+    if (trace.patch) {
+      const check = checkStructuralContract(trace.patch);
+      if (!check.parseError && check.findings.length > 0) {
+        const score = aggregateRisk(check.findings);
+        result.structuralRisk = {
+          score,
+          findings: check.findings,
+          requiresHumanReview: score >= this.humanReviewThreshold,
+        };
+      }
+    }
+
+    return result;
   }
 }
