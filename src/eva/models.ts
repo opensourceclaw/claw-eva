@@ -1,4 +1,5 @@
 /** claw-eva v1.0.0 — Core Models */
+import type { StructuralRiskBlock } from "./structural/types";
 
 export type TaskDifficulty = "easy" | "medium" | "hard";
 export type JudgementVerdict = "pass" | "fail" | "partial";
@@ -66,6 +67,12 @@ export interface JudgementResult {
   failureCategory?: FailureCategory;
   failureReason?: string;
   details: string[];
+  /**
+   * v2.6.0 — structural contract risk block. Omitted (undefined) when the
+   * trace has no patch or the diff was unparseable (parseError) — the
+   * pre-2.6.0 evaluation path is unchanged (frozen surface).
+   */
+  structuralRisk?: StructuralRiskBlock;
 }
 
 export interface RegressionTest {
