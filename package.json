@@ -1,6 +1,6 @@
 {
   "name": "@opensourceclaw/claw-eva",
-  "version": "2.5.2",
+  "version": "2.6.0",
   "main": "./claw_eva_plugin/index.ts",
   "types": "./claw_eva_plugin/index.ts",
   "description": "ClawEva — Five-stage evaluation lifecycle for AI coding agents",
