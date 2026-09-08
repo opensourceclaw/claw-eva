@@ -16,10 +16,18 @@ export class EvaluationCapability implements IEvaluationCapability {
 
   private grounding = new TaskGrounding();
   private validator = new ReadinessValidator();
-  private judge = new MultiLevelJudge();
+  private judge: MultiLevelJudge;
   private testGen = new TestGenerator();
   private feedback = new FeedbackLoop();
   private disposed = false;
+
+  /**
+   * v2.6.0 — optional structural-risk tuning. Session-level (not per-call):
+   * threshold applies uniformly to every evaluation of this instance.
+   */
+  constructor(opts?: { humanReviewThreshold?: number }) {
+    this.judge = new MultiLevelJudge({ humanReviewThreshold: opts?.humanReviewThreshold });
+  }
 
   async evaluate(spec: TaskSpec, options?: EvalOptions): Promise<EvaluationResult> {
     this.checkDisposed();

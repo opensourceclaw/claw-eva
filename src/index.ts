@@ -15,3 +15,13 @@ export type {
   IEvaluationCapability,
   EvalOptions, EvaluationResult, ComparisonResult,
 } from "./capability/index";
+
+// v2.6.0: Structural contract checker
+export { checkStructuralContract, parseUnifiedDiff, aggregateRisk, contractRiskScore } from "./eva/structural";
+export {
+  HUMAN_REVIEW_THRESHOLD_DEFAULT,
+} from "./eva/structural";
+export type {
+  StructuralFinding, StructuralHint, StructuralCheckResult, StructuralRiskBlock,
+  FindingKind, Severity, ParsedDiff, DiffFile, DiffHunk, DiffChange,
+} from "./eva/structural";
