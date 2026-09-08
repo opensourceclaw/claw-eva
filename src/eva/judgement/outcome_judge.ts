@@ -1,5 +1,6 @@
 /** claw-eva Stage 4 — Multi-level Judgement & Failure Attribution */
 import type { ExecutionTrace, FailureCategory, JudgementResult, JudgementVerdict } from "../models";
+import { HUMAN_REVIEW_THRESHOLD_DEFAULT } from "../structural/constants";
 
 export class OutcomeJudge {
   evaluate(trace: ExecutionTrace, expectedPatch?: string): Omit<JudgementResult, "trajectoryScore"> {
@@ -109,6 +110,16 @@ export class MultiLevelJudge {
   private outcome = new OutcomeJudge();
   private trajectory = new TrajectoryJudge();
   private attributor = new FailureAttributor();
+  /** v2.6.0 — structuralRisk.requiresHumanReview threshold (constant by default). */
+  private humanReviewThreshold: number;
+
+  constructor(opts?: { humanReviewThreshold?: number }) {
+    this.humanReviewThreshold = opts?.humanReviewThreshold ?? HUMAN_REVIEW_THRESHOLD_DEFAULT;
+  }
+
+  get threshold(): number {
+    return this.humanReviewThreshold;
+  }
 
   evaluate(trace: ExecutionTrace, expectedPatch?: string): JudgementResult {
     const outResult = this.outcome.evaluate(trace, expectedPatch);
