@@ -1,18 +1,21 @@
 {
   "name": "@opensourceclaw/claw-eva",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "main": "./claw_eva_plugin/index.ts",
   "types": "./claw_eva_plugin/index.ts",
   "description": "ClawEva — Five-stage evaluation lifecycle for AI coding agents",
   "scripts": {
     "build": "tsc",
-    "test": "vitest run"
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit && npm run typecheck:contract-guards",
+    "typecheck:contract-guards": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck tests/evaluation-result.type-guards.ts"
   },
   "devDependencies": {
     "@earendil-works/pi-agent-core": "^0.84.2",
     "@sinclair/typebox": "^0.34.52",
     "@types/node": "^20.0.0",
     "@vitest/coverage-v8": "^1.6.1",
+    "ajv": "^8.20.0",
     "typescript": "^5.0.0",
     "vitest": "^1.0.0"
   },

@@ -1,6 +1,6 @@
 {
   "id": "claw-eva",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "kind": "evaluation",
   "name": "Claw Evaluation Module",
   "description": "Five-stage evaluation lifecycle for AI coding agents - grounding, readiness, execution, judgement, regression",
