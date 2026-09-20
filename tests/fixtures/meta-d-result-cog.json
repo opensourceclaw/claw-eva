@@ -1,0 +1,8 @@
+{
+  "metaDPrime": 0.82,
+  "efficiency": 0.74,
+  "type1Accuracy": 0.91,
+  "type2Accuracy": 0.77,
+  "meanConfCorrect": 0.68,
+  "stdPooled": 0.12
+}

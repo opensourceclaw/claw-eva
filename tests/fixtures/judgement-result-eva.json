@@ -1,0 +1,13 @@
+{
+  "verdict": "fail",
+  "outcomeScore": 0.35,
+  "trajectoryScore": 0.6,
+  "failureCategory": "execution",
+  "failureReason": "timeout while running the target test suite",
+  "details": ["step 3 exceeded 30s budget", "retry also timed out"],
+  "structuralRisk": {
+    "score": 0.4,
+    "requiresHumanReview": false,
+    "findings": []
+  }
+}

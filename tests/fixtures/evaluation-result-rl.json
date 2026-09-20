@@ -1,10 +1,32 @@
 {
-  "totalReward": 2.37,
-  "steps": [
-    { "step": 1, "action": "read spec", "observation": "ok", "reward": 0.9 },
-    { "step": 2, "action": "apply patch", "observation": "tests pass", "reward": 1.0 },
-    { "step": 3, "action": "run regression", "observation": "clean", "reward": 0.47 }
-  ],
-  "discountFactor": 0.9,
-  "finalVerdict": "good"
+  "schemaVersion": "1.0.0",
+  "source": "rl",
+  "verdict": "pass",
+  "sourceVerdict": "good",
+  "sampleSize": 3,
+  "native": {
+    "totalReward": 2.37,
+    "steps": [
+      {
+        "step": 1,
+        "action": "read spec",
+        "observation": "ok",
+        "reward": 0.9
+      },
+      {
+        "step": 2,
+        "action": "apply patch",
+        "observation": "tests pass",
+        "reward": 1
+      },
+      {
+        "step": 3,
+        "action": "run regression",
+        "observation": "clean",
+        "reward": 0.47
+      }
+    ],
+    "discountFactor": 0.9,
+    "finalVerdict": "good"
+  }
 }
