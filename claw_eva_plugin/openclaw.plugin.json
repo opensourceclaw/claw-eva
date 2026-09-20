@@ -1,7 +1,7 @@
 {
   "id": "claw-eva",
   "name": "Claw Evaluation Engine",
-  "version": "2.6.0",
+  "version": "2.7.0",
   "description": "Evaluation lifecycle engine for OpenClaw agents — sandbox execution, quality scoring, and performance assessment.",
   "activation": {
     "onStartup": true
