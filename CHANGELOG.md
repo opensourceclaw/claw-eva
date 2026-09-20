@@ -1,3 +1,36 @@
+## [2.7.0] - 2026-09-20
+
+### Added
+
+- **Family evaluation contract — `EvaluationResult`** (`src/eva/evaluation_result.ts`,
+  P3-3.1): eva becomes the contract owner (Peter ruling; no standalone
+  claw-contracts repo). Canonical verdict set (`pass`/`fail`/`partial`/`neutral`)
+  + raw `sourceVerdict` verbatim + lossless `native` payload (契约可演进、native
+  回溯真值) + schema/type interlock constant `EVALUATION_RESULT_SCHEMA_VERSION`.
+- **Three pure mappers** (self-contained module — zero imports, vendorable
+  verbatim): eva drop-in; rl `good/neutral/bad → pass/neutral/fail` (with
+  `sampleSize = steps.length`; `totalReward` deliberately NOT normalized — no
+  0..1 bound); **cog requires a caller-supplied verdict** (`opts.verdict`,
+  compile-time enforced) — cog measures calibration and the family registers no
+  threshold for it; inventing one would be fabrication (zero-threshold evidence
+  in `meta_d_prime.ts`).
+- **JSON Schema 2020-12** (`schemas/evaluation-result.schema.json`) + three
+  real-shape fixtures + schema/type/constant interlock + negative-space tests
+  (ajv test-only devDependency — runtime stays zero-dep).
+- **Vendored adoption guide** (`docs/evaluation-contract.md`): rl/cog (P3-3.2/3.3)
+  vendor the module + schema with constant/schema/fixture drift locks (rc.2
+  `autonomyLevel` precedent).
+
+### Changed
+
+- `src/index.ts` barrel: additive re-exports (mappers + constant + types); the
+  canonical type arrives as alias **`EvaluationResultContract`** — the bare name
+  `EvaluationResult` has been owned by the v2.0.0 capability face (frozen).
+- `package.json` scripts: adds `typecheck` / `typecheck:contract-guards`
+  (compile-time locks for the cog explicit-verdict ruling).
+- Nothing in the frozen surface: `JudgementResult` / capability / five-stage
+  behavior unchanged (zero-diff, covered by tests).
+
 ## [2.6.0] - 2026-09-08
 
 ### Added
