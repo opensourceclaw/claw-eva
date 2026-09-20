@@ -50,8 +50,11 @@ no clock, no randomness (fixture/schema locks depend on determinism).
    - constant lock: vendored `EVALUATION_RESULT_SCHEMA_VERSION` === eva's
      published value (asserted in the consumer repo's tests);
    - schema lock: vendored schema file `version` === the same constant;
-   - fixture value-domain lock: consumer fixtures must validate against the
-     vendored schema.
+   - fixture value-domain lock: consumer **mapping-output** fixtures must
+     validate against the vendored schema (canonical examples:
+     `tests/fixtures/evaluation-result-{eva,rl,cog}.json` — real mapper
+     outputs; source-shape samples such as `judgement-result-eva.json` are
+     mapper *inputs* and are NOT contract positives — Issue 2 disambiguation).
 3. Version evolution: additive changes bump the minor of the schemaVersion;
    breaking changes bump major and require a coordinated vendored refresh.
 

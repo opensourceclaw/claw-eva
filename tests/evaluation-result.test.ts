@@ -28,9 +28,10 @@ import type { EvaluationResult as CapabilityEvaluationResult } from "../src/inde
 const fixture = (name: string): unknown =>
   JSON.parse(readFileSync(fileURLToPath(new URL(`./fixtures/${name}.json`, import.meta.url)), "utf-8"));
 
-const evaFixture = fixture("evaluation-result-eva") as JudgementResultLike;
-const rlFixture = fixture("evaluation-result-rl") as PrmResultLike;
-const cogFixture = fixture("evaluation-result-cog") as MetaDResultLike;
+// Source-shape samples (what the mappers EAT — not contract positives; Issue 2 disambiguation).
+const evaFixture = fixture("judgement-result-eva") as JudgementResultLike;
+const rlFixture = fixture("prm-result-rl") as PrmResultLike;
+const cogFixture = fixture("meta-d-result-cog") as MetaDResultLike;
 
 const schema = JSON.parse(
   readFileSync(fileURLToPath(new URL("../schemas/evaluation-result.schema.json", import.meta.url)), "utf-8")
@@ -137,6 +138,25 @@ describe("B — mapped outputs validate against the 2020-12 schema", () => {
   it("eva no-failure variant passes schema", () => {
     const { failureCategory: _c, failureReason: _r, ...rest } = evaFixture;
     expect(validate(toEvaluationResult(rest))).toBe(true);
+  });
+
+  // Issue 2 (a)+(b): canonical fixtures ARE mapper outputs and must validate on their own.
+  it("canonical fixture (eva) validates against the schema", () => {
+    expect(validate(fixture("evaluation-result-eva"))).toBe(true);
+  });
+
+  it("canonical fixture (rl) validates against the schema", () => {
+    expect(validate(fixture("evaluation-result-rl"))).toBe(true);
+  });
+
+  it("canonical fixture (cog) validates against the schema", () => {
+    expect(validate(fixture("evaluation-result-cog"))).toBe(true);
+  });
+
+  it("canonical fixtures equal live mapper outputs (drift lock)", () => {
+    expect(fixture("evaluation-result-eva")).toEqual(toEvaluationResult(evaFixture));
+    expect(fixture("evaluation-result-rl")).toEqual(toEvaluationResultFromRl(rlFixture));
+    expect(fixture("evaluation-result-cog")).toEqual(toEvaluationResultFromCog(cogFixture, { verdict: "pass" }));
   });
 });
 
