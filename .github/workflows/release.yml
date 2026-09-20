@@ -21,10 +21,48 @@ jobs:
       - run: npm ci
       - run: npm run build
       - run: npm test -- --no-coverage
-      - run: npm publish
+      # Idempotent short-circuit (ported from claw-rsi release.yml, v6.0.0-rc.1 G-1;
+      # v2.7.0 receipt note 5): npm rejects a re-publish of an existing version, so a
+      # re-run after a downstream failure would die here on a guaranteed-lost publish
+      # instead of reaching the actual problem. Probe the registry first and skip the
+      # publish when the version is already out. This only removes a doomed duplicate
+      # action -- it must NOT soften the notes-first guard below (a missing Release
+      # still fails the job).
+      # NODE_AUTH_TOKEN uses the dedicated PACKAGES_TOKEN secret (write:packages),
+      # not the workflow GITHUB_TOKEN -- same credential fix as claw-rsi.
+      - run: |
+          if npm view "@opensourceclaw/claw-eva@${GITHUB_REF_NAME#v}" version >/dev/null 2>&1; then
+            echo "@opensourceclaw/claw-eva@${GITHUB_REF_NAME#v} is already published -- skipping publish (re-run path)."
+            exit 0
+          fi
+          npm publish
         env:
-          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          NODE_AUTH_TOKEN: ${{ secrets.PACKAGES_TOKEN }}
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      - run: gh release view ${{ github.ref_name }} && echo "release exists, skip" || gh release create ${{ github.ref_name }} --generate-notes --title "claw-eva ${{ github.ref_name }}"
+      # notes-first guard (ported from claw-rsi release.yml, v6.0.0-beta.3
+      # task-release-guard-hardening): the old `gh release view || gh release create
+      # --generate-notes` fallback silently created a Release with a machine-generated
+      # body when the tag was pushed before the Release existed -- that path is gone.
+      # Missing release = FAIL (create the Release from the in-repo notes file first,
+      # then re-run); gh call failures (auth/network) fail too, with a distinguishable
+      # message. GITHUB_REF_NAME keeps the tag value out of the script body. Never
+      # overwrites an existing Release body.
+      #
+      # This step runs AFTER publish (same order as claw-rsi): the package is already
+      # out when the guard fails, so the message must not tell a reader to simply
+      # re-run the whole workflow -- the publish short-circuit above covers the re-run.
+      # English only -- ADR-010 language policy applies to workflow text too.
+      - name: Require pre-created release (notes-first guard)
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          if view_output=$(gh release view "${GITHUB_REF_NAME}" --json body --jq .body 2>&1); then
+            echo "Release ${GITHUB_REF_NAME} already exists (body length ${#view_output}) — leaving it untouched."
+          elif printf '%s' "$view_output" | grep -qiE 'not found|could not find|HTTP 404'; then
+            echo "::error::Release ${GITHUB_REF_NAME} does not exist. Create it first from the in-repo notes file (gh release create ${GITHUB_REF_NAME} --notes-file <notes>), then re-run. NOTE: this guard runs after the publish step, so if the package version was already published the publish step will skip it on the re-run (idempotent short-circuit) — do not expect a second publish."
+            exit 1
+          else
+            echo "::error::gh release view failed for ${GITHUB_REF_NAME} (not a missing-release error; likely auth/network): ${view_output}"
+            exit 1
+          fi
