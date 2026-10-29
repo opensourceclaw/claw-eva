@@ -1,6 +1,6 @@
 # Asymmetric Evaluation & Repeated Validation Protocol (v2.9.0)
 
-**Status**: Proposed — pending design-review (Friday).
+**Status**: APPROVED — design-review passed (Friday, 2026-10-29; receipt: `inbox/inbox-design-review/friday-design-review-claweva-v290-asymmetric-eval-APPROVED-20261029.md`).
 **Scope**: verification information flow and N-run validation ruling for the
 DevClaw family. claw-eva defines the protocol and the pure ruling surfaces;
 devclaw owns permission enforcement and ledger persistence.
