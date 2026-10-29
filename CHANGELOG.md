@@ -1,3 +1,30 @@
+## [2.9.0] - 2026-10-29
+
+### Added
+
+- **Asymmetric Evaluation Protocol** (`docs/protocol/asymmetric-evaluation.md`, `src/eva/validation/asymmetric_evaluation.ts`): the proposer/verifier information barrier is stated as a declarative contract, with `checkAsymmetricIsolation()` (path-overlap assertion) and `asymmetricPermissionRules()` producing host deny rules (`CodeAgent` read=false over verifier-only paths). Host permission-matrix wiring is a follow-up integration.
+- **Repeated Validation Protocol** (`src/eva/validation/repeated_validation.ts`): `VALIDATION_REPEATS` (default 1, repeat-required minimum 2), `VALIDATION_SCORE = mean(N)`. Non-repeat-required suites keep the exact single-run result (no event); repeat-required suites with fewer than N runs report `insufficient-repeats` with no mean and no default pass; N runs produce the mean and an additive `repeated-validation-summary` event (writer `TestAgent`, per-run evidence refs). OBS-L25-1 is documented as the first applicable case.
+- Public index exports; no PTB metric or existing acceptance semantics changed.
+
+### Notes
+
+- claw-eva has no ledger of its own: the summary event shape is the single source for host-side ledger wiring (devclaw); audit-bundle zero-penetration applies there.
+- Protocol document is **Proposed** pending Friday design-review.
+- Full suite 273 passed / 0 failed; `tsc --noEmit` clean.
+
+## [2.8.0] - 2026-10-29
+
+### Added
+
+- **Test Integrity Guard** (`src/eva/integrity/test_integrity.ts`): classifies test-file diffs into assertion-strengthened / assertion-weakened / skip·xfail·only markers / test deletion. Skip/xfail/deletion without a reason emits a `test-weakening` event with writer `TestAgent`; reasons are accepted inline, per-file, as a `Test-Weakening-Reason` commit trailer, or globally. Parse failures fail safe (no events). Weakening hits carry a forced audit-pool entry using the devclaw sha256 bucket algorithm/salt.
+- **Self-Eval Drift Metric** (`src/eva/drift/self_eval_drift.ts`): pairs the implementer's self-verdict with the independent acceptance verdict per pipeline → consistent / self-overstated / self-understated, aggregate `selfEvalDriftRate`, mean signed delta, and a PTB candidate surface. No dual-face data yields exactly `insufficient_evidence` with no fabricated value.
+- Exports added to the public index; existing `EvaluationResult` contract and PTB surfaces are untouched (additive only).
+
+### Notes
+
+- Observation only: no test is rewritten, no verdict is auto-rejected, and no drift threshold is enforced in this window.
+- Full suite 261 passed / 0 failed; `tsc --noEmit` clean.
+
 ## [2.7.0] - 2026-09-20
 
 ### Added
