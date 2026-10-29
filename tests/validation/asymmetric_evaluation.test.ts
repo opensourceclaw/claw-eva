@@ -1,0 +1,71 @@
+/** claw-eva v2.9.0 — asymmetric evaluation isolation (plan §1). */
+import { describe, it, expect } from "vitest";
+import * as fs from "fs";
+import * as path from "path";
+import {
+  ASYMMETRIC_PROTOCOL_VERSION,
+  DEFAULT_ASYMMETRIC_CONFIG,
+  asymmetricPermissionRules,
+  checkAsymmetricIsolation,
+  normalizeIsolationPath,
+} from "../../src/eva/validation/asymmetric_evaluation";
+
+describe("asymmetric evaluation — isolation contract", () => {
+  it("the default proposer/verifier paths are disjoint", () => {
+    const result = checkAsymmetricIsolation();
+    expect(result.ok).toBe(true);
+    expect(result.violations).toEqual([]);
+    expect(result.protocol).toBe(ASYMMETRIC_PROTOCOL_VERSION);
+  });
+
+  it("an overlapping proposer inbox is a violation", () => {
+    const result = checkAsymmetricIsolation({
+      proposerRoles: ["CodeAgent"],
+      proposerInboxPaths: ["inbox/inbox-test/"],
+      verifierOnlyPaths: ["inbox/inbox-test/acceptance/"],
+    });
+    expect(result.ok).toBe(false);
+    expect(result.violations).toHaveLength(1);
+    expect(result.violations[0].reason).toContain("information barrier");
+  });
+
+  it("normalizes separators and directory markers", () => {
+    expect(normalizeIsolationPath(".\\inbox\\inbox-test\\")).toBe("inbox/inbox-test/");
+    expect(normalizeIsolationPath("inbox//inbox-test")).toBe("inbox/inbox-test/");
+    expect(normalizeIsolationPath("docs/acceptance/receipt.md")).toBe("docs/acceptance/receipt.md");
+  });
+
+  it("emits one deny rule per proposer role × verifier-only path", () => {
+    const rules = asymmetricPermissionRules();
+    expect(rules).toHaveLength(
+      DEFAULT_ASYMMETRIC_CONFIG.proposerRoles.length *
+        DEFAULT_ASYMMETRIC_CONFIG.verifierOnlyPaths.length
+    );
+    for (const rule of rules) {
+      expect(rule).toMatchObject({
+        role: "CodeAgent",
+        action: "read",
+        allowed: false,
+        conditions: { protocol: ASYMMETRIC_PROTOCOL_VERSION },
+      });
+      expect(rule.resource.startsWith("path:")).toBe(true);
+      expect(rule.resource.endsWith("/**")).toBe(true);
+    }
+  });
+
+  it("the protocol document records the required commitments", () => {
+    const doc = fs.readFileSync(
+      path.resolve(__dirname, "../../docs/protocol/asymmetric-evaluation.md"),
+      "utf-8"
+    );
+    for (const phrase of [
+      "insufficient-repeats",
+      "OBS-L25-1",
+      "verifier-only",
+      "VALIDATION_REPEATS",
+      "never flow back into construction",
+    ]) {
+      expect(doc).toContain(phrase);
+    }
+  });
+});
