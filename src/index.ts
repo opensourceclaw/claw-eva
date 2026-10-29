@@ -46,3 +46,68 @@ export type {
   PrmResultLike,
   MetaDResultLike,
 } from "./eva/evaluation_result";
+
+// v2.8.0: test integrity guard + self-eval drift
+export {
+  AUDIT_POOL,
+  auditBucket,
+  checkTestIntegrity,
+  forcedAuditEntry,
+  isTestFile,
+} from "./eva/integrity/test_integrity";
+export type {
+  AcknowledgedWeakening,
+  ForcedAuditPoolEntry,
+  TestFileClassification,
+  TestFileIntegrity,
+  TestIntegrityInput,
+  TestIntegrityReport,
+  TestMarker,
+  TestWeakeningCategory,
+  TestWeakeningEvent,
+} from "./eva/integrity/test_integrity";
+export {
+  computeSelfEvalDrift,
+  toPtbCandidate,
+  verdictScore,
+} from "./eva/drift/self_eval_drift";
+export type {
+  DriftClassification,
+  DriftSample,
+  PtbSelfEvalDriftCandidate,
+  SelfEvalDriftInsufficient,
+  SelfEvalDriftMetric,
+  SelfEvalDriftOk,
+  SelfEvalPair,
+} from "./eva/drift/self_eval_drift";
+
+// v2.9.0: asymmetric evaluation + repeated validation protocol
+export {
+  ASYMMETRIC_PROTOCOL_VERSION,
+  DEFAULT_ASYMMETRIC_CONFIG,
+  asymmetricPermissionRules,
+  checkAsymmetricIsolation,
+  normalizeIsolationPath,
+} from "./eva/validation/asymmetric_evaluation";
+export type {
+  AsymmetricIsolationConfig,
+  AsymmetricPermissionRule,
+  IsolationCheckResult,
+  IsolationViolation,
+} from "./eva/validation/asymmetric_evaluation";
+export {
+  REPEATED_VALIDATION_EVENT_KIND,
+  REPEATED_VALIDATION_PROTOCOL_VERSION,
+  VALIDATION_REPEATS,
+  buildRepeatedValidationSummary,
+  evaluateRepeatedValidation,
+} from "./eva/validation/repeated_validation";
+export type {
+  InsufficientRepeats,
+  RepeatedValidationInput,
+  RepeatedValidationOk,
+  RepeatedValidationResult,
+  RepeatedValidationSummaryEvent,
+  SingleRunValidation,
+  ValidationRun,
+} from "./eva/validation/repeated_validation";
