@@ -18,7 +18,7 @@ on re-measurement (73.3% → mean 60.0%; selection on the N-run mean 71.7%).
 | Actor | May read | Must not read |
 |-------|----------|---------------|
 | Proposer — `CodeAgent` / RSI proposer | own inbox (`inbox/inbox-code/`), task file, implementation evidence | acceptance case details, environment-difference notes, historical acceptance scores |
-| Verifier — `TestAgent` | verification artifacts (`inbox/inbox-test/`, `inbox/inbox-internal-verify/`, `docs/acceptance/`), implementation evidence | — |
+| Verifier — `TestAgent` | verification artifacts (`inbox/inbox-test/`, `inbox/inbox-internal-verify/`, `docs/acceptance/`, and acceptance receipts `inbox/inbox-results/acceptance-*` / `inbox/inbox-results/processed/acceptance-*`), implementation evidence | — |
 | Ruler — `ProductOwner` | everything needed for release ruling | — |
 
 **Legal flow only**: verification signals flow to selection and ruling. They
@@ -36,6 +36,15 @@ internals or the score history.
 - `asymmetricPermissionRules()` emits the deny rules the host permission
   matrix should install (`role: CodeAgent`, `action: read`, `allowed: false`,
   `resource: path:<verifier-only>/**`).
+
+**Actual receipt location mapping (v2.9.0 P1-F3)**: acceptance receipts live
+in `inbox/inbox-results/` (`acceptance-*` and historical
+`processed/acceptance-*`), which is also the CodeAgent implementation-receipt
+mailbox. The config therefore adds `verifierOnlyFilePrefixes` and the host
+deny rules use file prefixes (`path:inbox/inbox-results/acceptance-**`); the
+whole dual-purpose mailbox is **not** blocked. `docs/acceptance/` remains a
+reserved directory (not created in this repo); the prefix rules are its
+operative mapping.
 
 Tests assert the default config is isolated and that an overlap is caught.
 Host wiring in the devclaw permission matrix is a follow-up integration; this
