@@ -71,6 +71,20 @@ describe("asymmetric evaluation — isolation contract", () => {
       (rule) => rule.conditions.verifierOnly === "inbox/inbox-results/acceptance-"
     );
     expect(receiptRule?.resource).toBe("path:inbox/inbox-results/acceptance-**");
+    const edithRule = rules.find(
+      (rule) => rule.conditions.verifierOnly === "inbox/inbox-results/回执-edith-"
+    );
+    expect(edithRule?.resource).toBe("path:inbox/inbox-results/回执-edith-**");
+  });
+
+  it("current Edith receipt names are denied; Jarvis receipts stay readable (v2.9.1)", () => {
+    const rules = asymmetricPermissionRules();
+    const denied = (file: string): boolean =>
+      rules.some((rule) => file.startsWith(rule.conditions.verifierOnly));
+    expect(denied("inbox/inbox-results/回执-edith-claweva-p1-reverify-20261031.md")).toBe(true);
+    expect(denied("inbox/inbox-results/processed/回执-edith-claweva-v280-v290-acceptance-20261031.md")).toBe(true);
+    expect(denied("inbox/inbox-results/acceptance-v260-result.md")).toBe(true);
+    expect(denied("inbox/inbox-results/回执-jarvis-claweva-p1-closeout-20261031.md")).toBe(false);
   });
 
   it("the protocol document records the required commitments", () => {
