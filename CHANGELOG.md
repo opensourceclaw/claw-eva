@@ -9,7 +9,7 @@
 ### Notes
 
 - claw-eva has no ledger of its own: the summary event shape is the single source for host-side ledger wiring (devclaw); audit-bundle zero-penetration applies there.
-- Protocol document is **Proposed** pending Friday design-review.
+- Protocol document is **APPROVED** (Friday, 2026-10-29).
 - Full suite 273 passed / 0 failed; `tsc --noEmit` clean.
 
 ## [2.8.0] - 2026-10-29
