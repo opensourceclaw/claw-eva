@@ -18,7 +18,7 @@ on re-measurement (73.3% → mean 60.0%; selection on the N-run mean 71.7%).
 | Actor | May read | Must not read |
 |-------|----------|---------------|
 | Proposer — `CodeAgent` / RSI proposer | own inbox (`inbox/inbox-code/`), task file, implementation evidence | acceptance case details, environment-difference notes, historical acceptance scores |
-| Verifier — `TestAgent` | verification artifacts (`inbox/inbox-test/`, `inbox/inbox-internal-verify/`, `docs/acceptance/`, and acceptance receipts `inbox/inbox-results/acceptance-*` / `inbox/inbox-results/processed/acceptance-*`), implementation evidence | — |
+| Verifier — `TestAgent` | verification artifacts (`inbox/inbox-test/`, `inbox/inbox-internal-verify/`, `docs/acceptance/`, and acceptance receipts `inbox/inbox-results/回执-edith-*` / `inbox/inbox-results/processed/回执-edith-*`, plus historical `acceptance-*` names), implementation evidence | — |
 | Ruler — `ProductOwner` | everything needed for release ruling | — |
 
 **Legal flow only**: verification signals flow to selection and ruling. They
@@ -37,14 +37,16 @@ internals or the score history.
   matrix should install (`role: CodeAgent`, `action: read`, `allowed: false`,
   `resource: path:<verifier-only>/**`).
 
-**Actual receipt location mapping (v2.9.0 P1-F3)**: acceptance receipts live
-in `inbox/inbox-results/` (`acceptance-*` and historical
-`processed/acceptance-*`), which is also the CodeAgent implementation-receipt
-mailbox. The config therefore adds `verifierOnlyFilePrefixes` and the host
-deny rules use file prefixes (`path:inbox/inbox-results/acceptance-**`); the
-whole dual-purpose mailbox is **not** blocked. `docs/acceptance/` remains a
-reserved directory (not created in this repo); the prefix rules are its
-operative mapping.
+**Actual receipt location mapping (v2.9.0 P1-F3, current naming v2.9.1)**:
+acceptance receipts live in `inbox/inbox-results/` under the current
+`回执-edith-*` convention (and historical `acceptance-*` names), which is also
+the CodeAgent implementation-receipt mailbox. The config therefore uses
+`verifierOnlyFilePrefixes` for `回执-edith-*` and `acceptance-*` (including
+`processed/`) and the host deny rules use those file prefixes, e.g.
+`path:inbox/inbox-results/回执-edith-**`; the whole dual-purpose mailbox is
+**not** blocked, and `回执-jarvis-*` implementation receipts stay readable.
+`docs/acceptance/` remains a reserved directory (not created in this repo);
+the prefix rules are its operative mapping.
 
 Tests assert the default config is isolated and that an overlap is caught.
 Host wiring in the devclaw permission matrix is a follow-up integration; this
