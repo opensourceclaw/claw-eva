@@ -1,3 +1,16 @@
+## [2.9.1] - 2026-10-31
+
+### Fixed
+
+- **Test-integrity conditional skip and todo detection** — `skipIf(...)`, `runIf(false)`, and `todo(...)` are now recognized as weakening markers instead of being miscounted as assertion strengthening. Assertions inside newly added skipped blocks (including multi-line bodies) are not counted as added coverage.
+- **`.only` requires a reason** — a newly added `.only` is now a reason-required weakening (the existing inline / per-file / trailer / global reason chain applies); without a reason it emits a `test-weakening` event.
+- **Asymmetric isolation covers current acceptance-receipt names** — verifier-only file prefixes now include `inbox/inbox-results/回执-edith-*` and `processed/回执-edith-*`, while historical `acceptance-*` names remain; `回执-jarvis-*` implementation receipts in the shared mailbox stay readable.
+
+### Notes
+
+- No host wiring, ledger, or PTB changes; observation semantics are unchanged.
+- Full suite 277 passed / 0 failed; `tsc --noEmit` clean.
+
 ## [2.9.0] - 2026-10-29
 
 ### Added

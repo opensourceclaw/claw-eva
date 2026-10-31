@@ -59,6 +59,8 @@ export const DEFAULT_ASYMMETRIC_CONFIG: AsymmetricIsolationConfig = {
   // inbox/inbox-results/ is dual-purpose (implementation receipts + acceptance
   // receipts). Block only the acceptance-receipt namespace, not the mailbox.
   verifierOnlyFilePrefixes: [
+    "inbox/inbox-results/回执-edith-",
+    "inbox/inbox-results/processed/回执-edith-",
     "inbox/inbox-results/acceptance-",
     "inbox/inbox-results/processed/acceptance-",
   ],
