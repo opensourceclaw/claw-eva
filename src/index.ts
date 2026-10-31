@@ -87,6 +87,7 @@ export {
   DEFAULT_ASYMMETRIC_CONFIG,
   asymmetricPermissionRules,
   checkAsymmetricIsolation,
+  normalizeIsolationFilePrefix,
   normalizeIsolationPath,
 } from "./eva/validation/asymmetric_evaluation";
 export type {

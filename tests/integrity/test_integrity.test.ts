@@ -141,16 +141,62 @@ describe("test integrity — assertion strength", () => {
     expect(report.events).toEqual([]);
   });
 
-  it(".only is classified but is not a reason-required weakening", () => {
+  it(".only is a reason-required weakening (F2)", () => {
     const patch = `${header("tests/foo.test.ts")}
 @@ -1,2 +1,3 @@
  describe("a", () => {
 +  it.only("focus", () => {});
  });
 `;
+    const denied = checkTestIntegrity({ diff: patch, pipelineId: "p-eva" });
+    expect(denied.files[0]).toMatchObject({ classification: "only-marker", weakened: true });
+    expect(denied.events[0]).toMatchObject({ category: "only", writer: "TestAgent" });
+
+    const allowed = checkTestIntegrity({
+      diff: patch,
+      pipelineId: "p-eva",
+      reasonsByFile: { "tests/foo.test.ts": "temporary focus while bisecting" },
+    });
+    expect(allowed.events).toEqual([]);
+    expect(allowed.acknowledged[0]).toMatchObject({ category: "only" });
+  });
+
+  it("conditional skipIf / runIf(false) / todo are recognized and don't count assertions (F1)", () => {
+    const cases = [
+      ['+  it.skipIf(true)("conditional", () => { expect(1).toBe(1); });', "skip", "skip"],
+      ['+  it.runIf(false)("never", () => { expect(2).toBe(2); });', "skip", "skip"],
+      ['+  it.todo("later");', "todo", "todo"],
+    ] as const;
+    for (const [added, marker, category] of cases) {
+      const patch = `${header("tests/foo.test.ts")}
+@@ -1,2 +1,3 @@
+ describe("a", () => {
+${added}
+ });
+`;
+      const report = checkTestIntegrity({ diff: patch, pipelineId: "p-eva" });
+      expect(report.files[0].markers.map((m) => m.kind)).toContain(marker);
+      expect(report.files[0].addedAssertions).toBe(0);
+      expect(report.events[0]).toMatchObject({ category, writer: "TestAgent" });
+    }
+  });
+
+  it("assertions inside an added multi-line skip block are not counted (F1)", () => {
+    const patch = `${header("tests/foo.test.ts")}
+@@ -1,2 +1,5 @@
+ describe("a", () => {
++  it.skip("block", () => {
++    expect(x).toBe(1);
++  });
+ });
+`;
     const report = checkTestIntegrity({ diff: patch, pipelineId: "p-eva" });
-    expect(report.files[0].classification).toBe("only-marker");
-    expect(report.events).toEqual([]);
+    expect(report.files[0]).toMatchObject({
+      addedAssertions: 0,
+      classification: "skip-marker",
+      weakened: true,
+    });
+    expect(report.events[0]).toMatchObject({ category: "skip" });
   });
 });
 

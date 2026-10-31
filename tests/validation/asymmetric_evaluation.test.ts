@@ -7,6 +7,7 @@ import {
   DEFAULT_ASYMMETRIC_CONFIG,
   asymmetricPermissionRules,
   checkAsymmetricIsolation,
+  normalizeIsolationFilePrefix,
   normalizeIsolationPath,
 } from "../../src/eva/validation/asymmetric_evaluation";
 
@@ -33,13 +34,28 @@ describe("asymmetric evaluation — isolation contract", () => {
     expect(normalizeIsolationPath(".\\inbox\\inbox-test\\")).toBe("inbox/inbox-test/");
     expect(normalizeIsolationPath("inbox//inbox-test")).toBe("inbox/inbox-test/");
     expect(normalizeIsolationPath("docs/acceptance/receipt.md")).toBe("docs/acceptance/receipt.md");
+    expect(normalizeIsolationFilePrefix(".\\inbox\\inbox-results\\acceptance-")).toBe(
+      "inbox/inbox-results/acceptance-"
+    );
   });
 
-  it("emits one deny rule per proposer role × verifier-only path", () => {
+  it("an acceptance-receipt prefix inside a shared inbox is isolated (F3)", () => {
+    const result = checkAsymmetricIsolation({
+      proposerRoles: ["CodeAgent"],
+      proposerInboxPaths: ["inbox/inbox-results/"],
+      verifierOnlyPaths: [],
+      verifierOnlyFilePrefixes: ["inbox/inbox-results/acceptance-"],
+    });
+    expect(result.ok).toBe(false);
+    expect(result.violations[0].verifierPath).toBe("inbox/inbox-results/acceptance-");
+  });
+
+  it("emits one deny rule per proposer role × verifier-only path and prefix", () => {
     const rules = asymmetricPermissionRules();
     expect(rules).toHaveLength(
       DEFAULT_ASYMMETRIC_CONFIG.proposerRoles.length *
-        DEFAULT_ASYMMETRIC_CONFIG.verifierOnlyPaths.length
+        (DEFAULT_ASYMMETRIC_CONFIG.verifierOnlyPaths.length +
+          (DEFAULT_ASYMMETRIC_CONFIG.verifierOnlyFilePrefixes?.length ?? 0))
     );
     for (const rule of rules) {
       expect(rule).toMatchObject({
@@ -49,8 +65,12 @@ describe("asymmetric evaluation — isolation contract", () => {
         conditions: { protocol: ASYMMETRIC_PROTOCOL_VERSION },
       });
       expect(rule.resource.startsWith("path:")).toBe(true);
-      expect(rule.resource.endsWith("/**")).toBe(true);
+      expect(rule.resource.endsWith("**")).toBe(true);
     }
+    const receiptRule = rules.find(
+      (rule) => rule.conditions.verifierOnly === "inbox/inbox-results/acceptance-"
+    );
+    expect(receiptRule?.resource).toBe("path:inbox/inbox-results/acceptance-**");
   });
 
   it("the protocol document records the required commitments", () => {
