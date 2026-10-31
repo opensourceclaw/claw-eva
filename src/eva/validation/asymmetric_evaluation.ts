@@ -7,8 +7,8 @@
  * ProductOwner) — never back into the construction loop.
  *
  * This module is the declarative contract + a testable isolation check. The
- * host (devclaw permission matrix) owns enforcement; `permissionRules()`
- * exposes the deny rules it should consume.
+ * host (devclaw permission matrix) owns enforcement;
+ * `asymmetricPermissionRules()` exposes the deny rules it should consume.
  */
 
 export const ASYMMETRIC_PROTOCOL_VERSION = "asymmetric-evaluation@v1";
@@ -19,6 +19,8 @@ export interface AsymmetricIsolationConfig {
   readonly proposerInboxPaths: readonly string[];
   /** Paths only the verifier/ruler may read. */
   readonly verifierOnlyPaths: readonly string[];
+  /** File-name prefixes in shared inboxes that only the verifier may read. */
+  readonly verifierOnlyFilePrefixes?: readonly string[];
 }
 
 export interface IsolationViolation {
@@ -54,7 +56,23 @@ export const DEFAULT_ASYMMETRIC_CONFIG: AsymmetricIsolationConfig = {
     "inbox/inbox-internal-verify/",
     "docs/acceptance/",
   ],
+  // inbox/inbox-results/ is dual-purpose (implementation receipts + acceptance
+  // receipts). Block only the acceptance-receipt namespace, not the mailbox.
+  verifierOnlyFilePrefixes: [
+    "inbox/inbox-results/acceptance-",
+    "inbox/inbox-results/processed/acceptance-",
+  ],
 };
+
+/** File-prefix normalization keeps the prefix open (no trailing slash). */
+export function normalizeIsolationFilePrefix(value: string): string {
+  return value
+    .trim()
+    .replace(/\\/g, "/")
+    .replace(/^\.\//, "")
+    .replace(/\/{2,}/g, "/")
+    .replace(/\/+$/, "");
+}
 
 export function normalizeIsolationPath(value: string): string {
   let out = value.trim().replace(/\\/g, "/").replace(/^\.\//, "").replace(/\/{2,}/g, "/");
@@ -83,6 +101,20 @@ export function checkAsymmetricIsolation(
         reason: "proposer inbox overlaps a verifier-only path; the information barrier is broken",
       });
     }
+    for (const rawPrefix of config.verifierOnlyFilePrefixes ?? []) {
+      const prefix = normalizeIsolationFilePrefix(rawPrefix);
+      if (prefix === "") continue;
+      const proposer = normalizeIsolationPath(proposerPath);
+      if (!(proposer === prefix || proposer.startsWith(prefix) || prefix.startsWith(proposer))) {
+        continue;
+      }
+      violations.push({
+        proposerPath,
+        verifierPath: prefix,
+        reason:
+          "proposer inbox overlaps a verifier-only file prefix; the information barrier is broken",
+      });
+    }
   }
   return {
     ok: violations.length === 0,
@@ -106,6 +138,18 @@ export function asymmetricPermissionRules(
         action: "read",
         allowed: false,
         conditions: { protocol: ASYMMETRIC_PROTOCOL_VERSION, verifierOnly: normalized },
+      });
+    }
+    for (const verifierOnly of config.verifierOnlyFilePrefixes ?? []) {
+      const prefix = normalizeIsolationFilePrefix(verifierOnly);
+      if (prefix === "") continue;
+      rules.push({
+        id: `asym-verifier-isolation:${role}:${prefix}`,
+        role,
+        resource: `path:${prefix}**`,
+        action: "read",
+        allowed: false,
+        conditions: { protocol: ASYMMETRIC_PROTOCOL_VERSION, verifierOnly: prefix },
       });
     }
   }

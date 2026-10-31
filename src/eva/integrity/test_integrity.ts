@@ -19,17 +19,18 @@ import { createHash } from "crypto";
 import { parseUnifiedDiff } from "../structural/diff_parser";
 import type { DiffFile } from "../structural/types";
 
-export type TestWeakeningCategory = "skip" | "xfail" | "deleted";
+export type TestWeakeningCategory = "skip" | "xfail" | "todo" | "only" | "deleted";
 export type TestFileClassification =
   | "assertion-strengthened"
   | "assertion-weakened"
   | "skip-marker"
+  | "todo-marker"
   | "only-marker"
   | "test-deleted"
   | "no-assertion-change";
 
 export interface TestMarker {
-  readonly kind: "skip" | "xfail" | "only";
+  readonly kind: "skip" | "xfail" | "todo" | "only";
   readonly text: string;
 }
 
@@ -41,7 +42,7 @@ export interface TestFileIntegrity {
   readonly removedTests: number;
   readonly markers: readonly TestMarker[];
   readonly classification: TestFileClassification;
-  /** skip / xfail / deleted (file or test block) — reason required. */
+  /** skip / xfail / todo / only / deleted (file or test block) — reason required. */
   readonly weakened: boolean;
   readonly reason: string | null;
 }
@@ -124,7 +125,11 @@ export function forcedAuditEntry(pipelineId: string, eventId: string): ForcedAud
 
 const ASSERTION_RE = /\b(?:expect|assert|assert\.\w+|should)\s*[.(]/g;
 const REMOVED_TEST_RE = /^\s*(?:it|test|describe)(?:\.\w+)?\s*\(/;
-const SKIP_RE = /\.skip\s*\(|\bxit\s*\(|\bxdescribe\s*\(|@skip\b/;
+// v2.9.0 P1-F1: conditional skip/runIf(false) are always untrusted; todo is
+// a never-executed test, not a no-op.
+const SKIP_RE =
+  /\.skip\s*\(|\.skipIf\s*\(|\bxit\s*\(|\bxdescribe\s*\(|\.runIf\s*\(\s*false\s*\)|@skip\b/;
+const TODO_RE = /\.todo\s*\(/;
 const XFAIL_RE = /\.fails\s*\(|@xfail\b|\bxfail\b/;
 const ONLY_RE = /\.only\s*\(/;
 const INLINE_REASON_RE =
@@ -145,10 +150,17 @@ function countAssertions(text: string): number {
 
 function markerOf(text: string): TestMarker["kind"] | null {
   if (SKIP_RE.test(text)) return "skip";
+  if (TODO_RE.test(text)) return "todo";
   if (XFAIL_RE.test(text)) return "xfail";
   if (ONLY_RE.test(text)) return "only";
   return null;
 }
+
+const braceDelta = (text: string): number => {
+  const opens = (text.match(/\{/g) ?? []).length;
+  const closes = (text.match(/\}/g) ?? []).length;
+  return opens - closes;
+};
 
 function inlineReason(text: string): string | undefined {
   const match = INLINE_REASON_RE.exec(text);
@@ -191,14 +203,33 @@ function scanFile(file: DiffFile): FileScan {
     removedTests: 0,
     markers: [],
   };
+  // v2.9.0 P1-F1: assertions inside an added skip/skipIf/runIf(false) block do
+  // not count as strengthened coverage. Track the block by brace balance.
+  let skipDepth = 0;
   for (const hunk of file.hunks) {
     for (const change of hunk.changes) {
+      if (skipDepth > 0) {
+        skipDepth = Math.max(0, skipDepth + braceDelta(change.text));
+        if (change.type === "del" && REMOVED_TEST_RE.test(change.text)) {
+          scan.removedTests++;
+        }
+        continue;
+      }
+
       if (change.type === "add") {
-        scan.addedAssertions += countAssertions(change.text);
         const kind = markerOf(change.text);
+        if (kind === "skip" || kind === "todo") {
+          // The marked line itself never contributes assertions.
+        } else {
+          scan.addedAssertions += countAssertions(change.text);
+        }
         if (kind !== null) {
           scan.markers.push({ kind, text: change.text.trim() });
           scan.inlineReason ??= inlineReason(change.text);
+          if (kind === "skip") {
+            const delta = braceDelta(change.text);
+            if (delta > 0) skipDepth = delta;
+          }
         }
       } else if (change.type === "del") {
         scan.removedAssertions += countAssertions(change.text);
@@ -220,10 +251,12 @@ function classify(
   }
   const skip = scan.markers.find((marker) => marker.kind === "skip");
   if (skip) return { classification: "skip-marker", weakened: true, category: "skip" };
+  const todo = scan.markers.find((marker) => marker.kind === "todo");
+  if (todo) return { classification: "todo-marker", weakened: true, category: "todo" };
   const xfail = scan.markers.find((marker) => marker.kind === "xfail");
   if (xfail) return { classification: "skip-marker", weakened: true, category: "xfail" };
   if (scan.markers.some((marker) => marker.kind === "only")) {
-    return { classification: "only-marker", weakened: false };
+    return { classification: "only-marker", weakened: true, category: "only" };
   }
   if (scan.addedAssertions > scan.removedAssertions) {
     return { classification: "assertion-strengthened", weakened: false };
