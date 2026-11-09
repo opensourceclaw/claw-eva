@@ -2,7 +2,7 @@
 
 <div align="center">
 
-**Evaluation Module for AI Coding Agents**
+**Evaluation Module for Agent**
 
 *Ground · Verify · Judge · Learn*
 
