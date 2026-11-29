@@ -14,6 +14,20 @@ function getCapability(): IEvaluationCapability {
   return capability;
 }
 
+
+/**
+ * OpenClaw 2026.11.5 validates every plugin tool result as MCP content blocks:
+ * `result.content` MUST be an array. A bare execute() return is dropped by the
+ * marshaller (content: undefined). Same contract as claw-mem's toToolResult().
+ */
+export function toToolResult(payload: unknown): {
+  content: Array<{ type: "text"; text: string }>;
+} {
+  return {
+    content: [{ type: "text", text: JSON.stringify(payload ?? {}) }],
+  };
+}
+
 export default definePluginEntry({
   id: "claw-eva",
   name: "Claw Evaluation Engine",
@@ -32,9 +46,9 @@ export default definePluginEntry({
             (params as { taskSpec: never }).taskSpec,
             (params as { options?: Record<string, unknown> }).options || {},
           );
-          return { ok: true, result };
+          return toToolResult({ ok: true, result });
         } catch (error) {
-          return { error: (error as Error).message };
+          return toToolResult({ error: (error as Error).message });
         }
       },
     });
