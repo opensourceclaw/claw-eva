@@ -64,6 +64,20 @@ export class EvaluationPlugin implements OpenClawPlugin {
 
 // ── OpenClaw Plugin Registration ────────────────────────────────────────
 
+
+/**
+ * OpenClaw 2026.11.5 validates every plugin tool result as MCP content blocks:
+ * `result.content` MUST be an array. A bare execute() return is dropped by the
+ * marshaller (content: undefined). Same contract as claw-mem's toToolResult().
+ */
+function toToolResult(payload: unknown): {
+  content: Array<{ type: "text"; text: string }>;
+} {
+  return {
+    content: [{ type: "text", text: JSON.stringify(payload ?? {}) }],
+  };
+}
+
 export function register(api: any): void {
   const plugin = new EvaluationPlugin();
 
@@ -80,12 +94,12 @@ export function register(api: any): void {
         required: ["taskSpec"],
       },
       execute: async (_callId: string, params: any) => {
-        if (!plugin.initialized) return { error: "EvaluationPlugin not initialized" };
+        if (!plugin.initialized) return toToolResult({ error: "EvaluationPlugin not initialized" });
         try {
           const result = await plugin.evaluate(params.taskSpec, params.options || {});
-          return { ok: true, result };
+          return toToolResult({ ok: true, result });
         } catch (error) {
-          return { error: (error as Error).message };
+          return toToolResult({ error: (error as Error).message });
         }
       },
     }),
