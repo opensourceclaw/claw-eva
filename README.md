@@ -7,7 +7,7 @@
 *Ground · Verify · Judge · Learn*
 
 [![License](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](https://opensource.org/licenses/Apache-2.0)
-[![Version](https://img.shields.io/badge/Version-2.9.1-blue.svg)](https://github.com/opensourceclaw/claw-eva/releases/tag/v2.9.1)
+[![Version](https://img.shields.io/badge/Version-2.10.0-blue.svg)](https://github.com/opensourceclaw/claw-eva/releases/tag/v2.10.0)
 [![CI](https://github.com/opensourceclaw/claw-eva/actions/workflows/ci.yml/badge.svg)](https://github.com/opensourceclaw/claw-eva/actions/workflows/ci.yml)
 
 </div>
