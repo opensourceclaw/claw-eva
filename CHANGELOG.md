@@ -1,3 +1,9 @@
+## [2.10.0] - 2026-11-30
+
+### Added
+
+- **reload.turnHandover (#2)** — manifest opts into OpenClaw 2026.11.5 reload handover.
+
 ## [2.9.1] - 2026-10-31
 
 ### Fixed
