@@ -45,5 +45,8 @@
     "tools": [
       "eva_execute"
     ]
+  },
+  "reload": {
+    "turnHandover": true
   }
 }
