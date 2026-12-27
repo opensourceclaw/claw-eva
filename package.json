@@ -1,8 +1,8 @@
 {
   "name": "@opensourceclaw/claw-eva",
   "version": "2.10.0",
-  "main": "./claw_eva_plugin/index.ts",
-  "types": "./claw_eva_plugin/index.ts",
+  "main": "./openclaw_plugin/index.ts",
+  "types": "./openclaw_plugin/index.ts",
   "description": "ClawEva — Five-stage evaluation lifecycle for AI coding agents",
   "scripts": {
     "build": "tsc",
@@ -25,7 +25,7 @@
   },
   "exports": {
     "./pi": "./pi_plugin/index.ts",
-    ".": "./claw_eva_plugin/index.ts"
+    ".": "./openclaw_plugin/index.ts"
   },
   "peerDependencies": {
     "@earendil-works/pi-agent-core": "^0.84.2",
@@ -33,7 +33,7 @@
   },
   "openclaw": {
     "extensions": [
-      "./claw_eva_plugin/index.ts"
+      "./openclaw_plugin/index.ts"
     ],
     "compat": {
       "pluginApi": ">=2026.3.28"

@@ -2,7 +2,7 @@
 // OpenClaw 2026.11.5 drops bare execute() returns; the result must be an MCP
 // content-block envelope. This test drives the real plugin registration.
 import { describe, it, expect } from "vitest";
-import plugin from "../claw_eva_plugin/index";
+import plugin from "../openclaw_plugin/index";
 
 interface Tool {
   name: string;
