@@ -17,7 +17,7 @@
     "@vitest/coverage-v8": "^4.1.12",
     "ajv": "^8.20.0",
     "typescript": "^5.0.0",
-    "vitest": "^4.1.12",
+    "vitest": "^5.1.2",
     "openclaw": "2026.9.2"
   },
   "publishConfig": {
