@@ -10,7 +10,7 @@
 
 - **Test-integrity conditional skip and todo detection** — `skipIf(...)`, `runIf(false)`, and `todo(...)` are now recognized as weakening markers instead of being miscounted as assertion strengthening. Assertions inside newly added skipped blocks (including multi-line bodies) are not counted as added coverage.
 - **`.only` requires a reason** — a newly added `.only` is now a reason-required weakening (the existing inline / per-file / trailer / global reason chain applies); without a reason it emits a `test-weakening` event.
-- **Asymmetric isolation covers current acceptance-receipt names** — verifier-only file prefixes now include `inbox/inbox-results/回执-edith-*` and `processed/回执-edith-*`, while historical `acceptance-*` names remain; `回执-jarvis-*` implementation receipts in the shared mailbox stay readable.
+- **Asymmetric isolation covers current acceptance-receipt names** — verifier-only file prefixes now include `inbox/inbox-results/receipt-edith-*` and `processed/receipt-edith-*`, while historical `acceptance-*` names remain; `receipt-jarvis-*` implementation receipts in the shared mailbox stay readable.
 
 ### Notes
 
@@ -51,8 +51,8 @@
 - **Family evaluation contract — `EvaluationResult`** (`src/eva/evaluation_result.ts`,
   P3-3.1): eva becomes the contract owner (Peter ruling; no standalone
   claw-contracts repo). Canonical verdict set (`pass`/`fail`/`partial`/`neutral`)
-  + raw `sourceVerdict` verbatim + lossless `native` payload (契约可演进、native
-  回溯真值) + schema/type interlock constant `EVALUATION_RESULT_SCHEMA_VERSION`.
+  + raw `sourceVerdict` verbatim + lossless `native` payload (the contract can evolve, native
+  preserves ground truth for backtracking) + schema/type interlock constant `EVALUATION_RESULT_SCHEMA_VERSION`.
 - **Three pure mappers** (self-contained module — zero imports, vendorable
   verbatim): eva drop-in; rl `good/neutral/bad → pass/neutral/fail` (with
   `sampleSize = steps.length`; `totalReward` deliberately NOT normalized — no
@@ -106,7 +106,7 @@
 
 ### Added
 
-- **pi agent adapter** (`pi_plugin/`): tools wrapped as pi `AgentTool` definitions（TypeBox schema），`package.json` exports `./pi`，`tsconfig.pi.json` 隔离类型检查。依赖 `@earendil-works/pi-agent-core >= 0.84.2`（peer），`@sinclair/typebox`（dev）。
+- **pi agent adapter** (`pi_plugin/`): tools wrapped as pi `AgentTool` definitions (TypeBox schema), `package.json` exports `./pi`, `tsconfig.pi.json` isolates type checking. Depends on `@earendil-works/pi-agent-core >= 0.84.2` (peer), `@sinclair/typebox` (dev).
 
 # Changelog
 
