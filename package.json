@@ -8,7 +8,7 @@
     "build": "tsc",
     "test": "vitest run",
     "typecheck": "tsc --noEmit && npm run typecheck:contract-guards",
-    "typecheck:contract-guards": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck tests/evaluation-result.type-guards.ts"
+    "typecheck:contract-guards": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck --ignoreConfig tests/evaluation-result.type-guards.ts"
   },
   "devDependencies": {
     "@earendil-works/pi-agent-core": "^1.11.0",
@@ -16,7 +16,7 @@
     "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^4.1.12",
     "ajv": "^8.20.0",
-    "typescript": "^5.0.0",
+    "typescript": "^7.1.2",
     "vitest": "^4.1.12",
     "openclaw": "2026.9.2"
   },
