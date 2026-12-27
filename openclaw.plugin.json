@@ -16,9 +16,9 @@
     "regression-test",
     "benchmark-run"
   ],
-  "entry": "./claw_eva_plugin/index.ts",
+  "entry": "./openclaw_plugin/index.ts",
   "exports": {
-    ".": "./claw_eva_plugin/index.ts",
+    ".": "./openclaw_plugin/index.ts",
     "./capability": "./src/capability/index.ts",
     "./types": "./src/eva/models.ts"
   },
