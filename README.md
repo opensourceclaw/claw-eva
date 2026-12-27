@@ -144,7 +144,7 @@ npm run build
 ### As OpenClaw Plugin
 
 The plugin **id** is `claw-eva` (kind `evaluation`), entry
-`./claw_eva_plugin/index.ts`, `activation.onStartup: true` — the
+`./openclaw_plugin/index.ts`, `activation.onStartup: true` — the
 `eva_execute` tool registers automatically at gateway startup.
 
 claw-eva is a **standalone (slot-less) plugin**: slot keys
