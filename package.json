@@ -11,7 +11,7 @@
     "typecheck:contract-guards": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck tests/evaluation-result.type-guards.ts"
   },
   "devDependencies": {
-    "@earendil-works/pi-agent-core": "^0.84.2",
+    "@earendil-works/pi-agent-core": "^1.11.0",
     "@sinclair/typebox": "^0.34.52",
     "@types/node": "^20.0.0",
     "@vitest/coverage-v8": "^4.1.12",
@@ -29,7 +29,7 @@
     ".": "./openclaw_plugin/index.ts"
   },
   "peerDependencies": {
-    "@earendil-works/pi-agent-core": "^0.84.2",
+    "@earendil-works/pi-agent-core": "^1.11.0",
     "openclaw": ">=2026.3.28"
   },
   "openclaw": {
