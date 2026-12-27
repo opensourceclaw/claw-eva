@@ -101,7 +101,8 @@ exposes it as schema-locked, auditable results.
 
 | Version | Date | Theme | Status |
 |---------|------|-------|--------|
-| v2.9.1 | 2026-10-31 | Test-integrity conditional skip/todo detection; `.only` requires a reason; asymmetric isolation covers acceptance-receipt names | Current |
+| v2.10.0 | 2026-11-30 | reload.turnHandover (#2) | Current |
+| v2.9.1 | 2026-10-31 | Test-integrity conditional skip/todo detection; `.only` requires a reason; asymmetric isolation covers acceptance-receipt names | |
 | v2.9.0 | 2026-10-29 | Asymmetric Evaluation Protocol + Repeated Validation Protocol (APPROVED protocol docs) | |
 | v2.8.0 | 2026-10-29 | Test Integrity Guard + Self-Eval Drift Metric (observation-only window) | |
 | v2.7.0 | 2026-09-20 | Family `EvaluationResult` contract — eva becomes contract owner (P3-3.1) | |
