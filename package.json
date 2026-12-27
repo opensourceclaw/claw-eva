@@ -11,9 +11,9 @@
     "typecheck:contract-guards": "tsc --noEmit --strict --target ES2022 --module ESNext --moduleResolution bundler --skipLibCheck tests/evaluation-result.type-guards.ts"
   },
   "devDependencies": {
-    "@earendil-works/pi-agent-core": "^0.84.2",
+    "@earendil-works/pi-agent-core": "^1.11.0",
     "@sinclair/typebox": "^0.34.52",
-    "@types/node": "^20.0.0",
+    "@types/node": "^26.6.12",
     "@vitest/coverage-v8": "^4.1.12",
     "ajv": "^8.20.0",
     "typescript": "^5.0.0",
