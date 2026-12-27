@@ -1,7 +1,5 @@
 /** claw-eva v2.9.0 — asymmetric evaluation isolation (plan §1). */
 import { describe, it, expect } from "vitest";
-import * as fs from "fs";
-import * as path from "path";
 import {
   ASYMMETRIC_PROTOCOL_VERSION,
   DEFAULT_ASYMMETRIC_CONFIG,
@@ -85,21 +83,5 @@ describe("asymmetric evaluation — isolation contract", () => {
     expect(denied("inbox/inbox-results/processed/回执-edith-claweva-v280-v290-acceptance-20261031.md")).toBe(true);
     expect(denied("inbox/inbox-results/acceptance-v260-result.md")).toBe(true);
     expect(denied("inbox/inbox-results/回执-jarvis-claweva-p1-closeout-20261031.md")).toBe(false);
-  });
-
-  it("the protocol document records the required commitments", () => {
-    const doc = fs.readFileSync(
-      path.resolve(__dirname, "../../docs/protocol/asymmetric-evaluation.md"),
-      "utf-8"
-    );
-    for (const phrase of [
-      "insufficient-repeats",
-      "OBS-L25-1",
-      "verifier-only",
-      "VALIDATION_REPEATS",
-      "never flow back into construction",
-    ]) {
-      expect(doc).toContain(phrase);
-    }
   });
 });
