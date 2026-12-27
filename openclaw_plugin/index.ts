@@ -1,68 +1,18 @@
 /**
- * claw-eva v2.4.0 — OpenClaw Plugin Entry Point
- *
- * Standardized OpenClaw Plugin interface for Evaluation Module.
+ * claw-eva Plugin for OpenClaw (modern definePluginEntry interface)
  */
 
+import { Type } from "@sinclair/typebox";
+import { definePluginEntry } from "openclaw/plugin-sdk/plugin-entry";
 import { EvaluationCapability } from "../src/capability/index";
-import type { IEvaluationCapability, EvalOptions, EvaluationResult } from "../src/capability/index";
-import type { TaskSpec } from "../src/eva/models";
+import type { IEvaluationCapability } from "../src/capability/index";
 
-// ── Plugin Interface Types ──────────────────────────────────────────────
-
-export interface OpenClawPlugin {
-  id: string;
-  version: string;
-  kind: string;
-  initialize(config: PluginConfig): Promise<void>;
-  shutdown(): Promise<void>;
+// Lazy single instance, shared by the tool executor.
+let capability: IEvaluationCapability | null = null;
+function getCapability(): IEvaluationCapability {
+  if (!capability) capability = new EvaluationCapability();
+  return capability;
 }
-
-export interface PluginConfig {
-  enabled?: boolean;
-  sandboxEnabled?: boolean;
-}
-
-// ── EvaluationPlugin Implementation ─────────────────────────────────────
-
-export class EvaluationPlugin implements OpenClawPlugin {
-  readonly id = "claw-eva";
-  readonly version = "2.5.2";
-  readonly kind = "evaluation";
-
-  private config: PluginConfig = {};
-  private capability: IEvaluationCapability;
-  private initialized = false;
-
-  constructor() {
-    this.capability = new EvaluationCapability();
-  }
-
-  async initialize(config: PluginConfig): Promise<void> {
-    this.config = {
-      enabled: config.enabled ?? true,
-      sandboxEnabled: config.sandboxEnabled ?? true,
-    };
-    this.initialized = true;
-  }
-
-  async shutdown(): Promise<void> {
-    this.initialized = false;
-  }
-
-  async evaluate(spec: TaskSpec, options?: EvalOptions): Promise<EvaluationResult> {
-    this.ensureInit();
-    return this.capability.evaluate(spec, options);
-  }
-
-  private ensureInit(): void {
-    if (!this.initialized) {
-      throw new Error("EvaluationPlugin not initialized. Call initialize() first.");
-    }
-  }
-}
-
-// ── OpenClaw Plugin Registration ────────────────────────────────────────
 
 
 /**
@@ -70,7 +20,7 @@ export class EvaluationPlugin implements OpenClawPlugin {
  * `result.content` MUST be an array. A bare execute() return is dropped by the
  * marshaller (content: undefined). Same contract as claw-mem's toToolResult().
  */
-function toToolResult(payload: unknown): {
+export function toToolResult(payload: unknown): {
   content: Array<{ type: "text"; text: string }>;
 } {
   return {
@@ -78,37 +28,35 @@ function toToolResult(payload: unknown): {
   };
 }
 
-export function register(api: any): void {
-  const plugin = new EvaluationPlugin();
-
-  api.registerTool(
-    (_ctx: any) => ({
+export default definePluginEntry({
+  id: "claw-eva",
+  name: "Claw Evaluation Engine",
+  description: "Five-stage evaluation lifecycle for AI coding agents",
+  register(api) {
+    api.registerTool({
       name: "eva_execute",
       description: "Execute evaluation lifecycle",
-      parameters: {
-        type: "object",
-        properties: {
-          taskSpec: { type: "object" },
-          options: { type: "object" },
-        },
-        required: ["taskSpec"],
-      },
-      execute: async (_callId: string, params: any) => {
-        if (!plugin.initialized) return toToolResult({ error: "EvaluationPlugin not initialized" });
+      parameters: Type.Object({
+        taskSpec: Type.Object({}),
+        options: Type.Optional(Type.Object({})),
+      }),
+      async execute(_id, params) {
         try {
-          const result = await plugin.evaluate(params.taskSpec, params.options || {});
+          const result = await getCapability().evaluate(
+            (params as { taskSpec: never }).taskSpec,
+            (params as { options?: Record<string, unknown> }).options || {},
+          );
           return toToolResult({ ok: true, result });
         } catch (error) {
           return toToolResult({ error: (error as Error).message });
         }
       },
-    }),
-    { names: ["eva_execute"] },
-  );
-}
+    });
 
-export async function activate(context: any): Promise<void> {
-  // Activation logic if needed
-}
-
-export default EvaluationPlugin;
+    api.registerService({
+      id: "claw-eva",
+      start: async () => {},
+      stop: async () => {},
+    });
+  },
+});
